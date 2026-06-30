@@ -1,16 +1,25 @@
 
+args <- commandArgs(T)
+
+input_tsv <- args[1]    
+chain_file <- args[2]
+output_tsv <- args[3]
+
+if(length(args) != 3){
+  if(length(args) != 2){
+    stop("The following inputs are requiered:
+             A file contains at least three columns: chr,start,end
+             An unzipped chain file
+             The output file prefix (optional)") 
+  }
+}
+
 message("loading requiered packages...")
 suppressPackageStartupMessages({
   library(rtracklayer)
   library(GenomicRanges)
   library(data.table)
 })
-
-args <- commandArgs(T)
-
-input_tsv <- args[1]    
-chain_file <- args[2]
-output_tsv <- args[3]
 
 parse_offset <- function(coord_vec) {
   
@@ -32,7 +41,8 @@ if(output_tsv ==""){
 dir.create(dirname(output_tsv) , recursive = T)
 
 message("Reading input data...")
-df_old <- fread(input_tsv, stringsAsFactors = FALSE , data.table = T)
+df_old <- fread(input_tsv,stringsAsFactors = FALSE,data.table = TRUE)
+
 chain <- import.chain(chain_file)
 
 if(!all(c("chr","start","end") %in% colnames(df_old))){
@@ -88,5 +98,5 @@ final_df <- cbind.data.frame(
 )
 
 message("Writing the results...")
-write.table(final_df, file = output_tsv, sep = "\t", quote = FALSE, row.names = FALSE)
+write.table(final_df, file = paste0(output_tsv,".LiftOver.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 
