@@ -17,15 +17,18 @@
 
 set -euo pipefail
 
-if [ "$#" -ne 3 ]; then
+if [ "$#" -ne 4 ]; then
     echo "Usage:"
-    echo "./PlinkBinaryLiftOver_hg19_to_hg38.sh input_prefix chain_file output_prefix"
+    echo "PlinkBinaryLiftOver input_prefix chain_file ref_genome_fasta_file output_prefix"
+    echo "Example:"
+    echo "PlinkBinaryLiftover ./Cohort1_hg19 hg19ToHg38.over.chain hg38.fasta ./cohort1_hg38"
     exit 1
 fi
 
 INPUT_PREFIX="$1"
 CHAIN_FILE="$2"
-OUTPUT_PREFIX="$3"
+REF_FASTA="$3"
+OUTPUT_PREFIX="$4"
 
 OUT_DIR=$(dirname "$OUTPUT_PREFIX")
 mkdir -p "$OUT_DIR"
@@ -139,17 +142,26 @@ plink2 \
     --make-pgen \
     --out "${OUTPUT_PREFIX}_lifted_temp"
 
+echo "============================================================"
+echo "Step 8: Check reference alleles using reference fasta file"
+echo "============================================================"
+
+plink2 --pfile "${OUTPUT_PREFIX}_lifted_temp" \
+       --fa $REF_FASTA \
+       --ref-from-fa \
+       --make-bed \
+       --out "${OUTPUT_PREFIX}_lifted_temp_refCheck"
 
 echo "========================================"
-echo "Step 8: Standardise SNP IDs and Create BED"
+echo "Step 9: Standardise SNP IDs and Create BED"
 echo "========================================"
 
 
 plink2 \
-    --pfile "${OUTPUT_PREFIX}_lifted_temp" \
+    --bfile "${OUTPUT_PREFIX}_lifted_temp_refCheck" \
     --set-all-var-ids @:#:\$r:\$a \
     --make-bed \
-    --out "${OUTPUT_PREFIX}_lifted_ChrPos"
+    --out "${OUTPUT_PREFIX}_lifted_refCheck_ChrPos"
 
 
 echo ""
