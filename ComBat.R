@@ -38,10 +38,15 @@ suppressPackageStartupMessages({
 })
 ################################################################################
 message("Readin the input data...")
+
 methyl_mat <- readRDS(methyl_mat.file)
 if (!is.numeric(methyl_mat)) {
   stop("Input matrix must contain numeric values.")
 }
+if (min(methyl_mat) >= 0 && max(methyl_mat) <= 1) {
+  warning("All values are in [0, 1]. If this is DNA methylation data, convert Beta values to M-values before running SVA.")
+}
+
 metaData <- read.csv(metadata.file , stringsAsFactors = F , row.names = 1 , check.names = F)
 
 if(!identical(rownames(metaData) , colnames(methyl_mat))){
